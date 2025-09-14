@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NoteNest OAuth Redirect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .success { color: #4CAF50; }
+        .loading { color: #2196F3; }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Authentication Successful!</h1>
+        <div class="spinner"></div>
+        <p class="loading">Redirecting to NoteNest...</p>
+        <p style="font-size: 14px; opacity: 0.8;">If the app doesn't open automatically, you can close this window and return to NoteNest.</p>
+    </div>
+
+    <script>
+        // Extract OAuth parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const state = urlParams.get('state');
+        const error = urlParams.get('error');
+
+        console.log('OAuth redirect received:', { code: code ? 'present' : 'missing', state, error });
+
+        // Construct deep link URL
+        let deepLink = 'myapp://auth/notion';
+        
+        if (error) {
+            deepLink += `?error=${encodeURIComponent(error)}`;
+        } else if (code) {
+            deepLink += `?code=${encodeURIComponent(code)}`;
+            if (state) {
+                deepLink += `&state=${encodeURIComponent(state)}`;
+            }
+        }
+
+        console.log('Redirecting to:', deepLink);
+
+        // Try to open the app immediately
+        window.location.href = deepLink;
+
+        // Also try after a short delay in case the first attempt fails
+        setTimeout(() => {
+            window.location.href = deepLink;
+        }, 500);
+
+        // Update UI after redirect attempts
+        setTimeout(() => {
+            document.querySelector('.loading').textContent = 'Redirect completed. You can close this window.';
+            document.querySelector('.spinner').style.display = 'none';
+        }, 2000);
+    </script>
+</body>
+</html>
